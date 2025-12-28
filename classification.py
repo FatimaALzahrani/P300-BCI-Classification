@@ -16,15 +16,11 @@ from sklearn.inspection import permutation_importance
 import seaborn as sns
 import pandas as pd
 
-WORK_DIR = os.path.expanduser('~/p300_bci_results')
-FIGURES_DIR = os.path.join(WORK_DIR, 'figures')
-RESULTS_DIR = os.path.join(WORK_DIR, 'results')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FIGURES_DIR = os.path.join(BASE_DIR, 'figures')
+RESULTS_DIR = os.path.join(BASE_DIR, 'results')
 
-print("="*80)
 print("P300-BASED BCI - CLASSIFICATION")
-print("="*80)
-
-print("\n[1] Loading preprocessed data...")
 
 filtered_data = np.load(os.path.join(RESULTS_DIR, 'filtered_data.npy'))
 labels = np.load(os.path.join(RESULTS_DIR, 'labels.npy'))
@@ -33,10 +29,6 @@ channel_names = np.load(os.path.join(RESULTS_DIR, 'channel_names.npy'), allow_pi
 n_channels = filtered_data.shape[1]
 trial_length = filtered_data.shape[2]
 sampling_rate = 256
-
-print(f"✓ Data loaded: {filtered_data.shape[0]} trials")
-
-print("\n[2] Extracting features...")
 
 times = np.linspace(0, 1.0, trial_length)
 p300_window = (times >= 0.25) & (times <= 0.55)
@@ -66,10 +58,6 @@ for ch in range(n_channels):
         f'{channel_names[ch]}_P300_std'
     ])
 
-print(f"✓ Extracted {features.shape[1]} features")
-
-print("\n[3] Splitting data...")
-
 X_train, X_test, y_train, y_test = train_test_split(
     features, labels, test_size=0.3, random_state=42, stratify=labels
 )
@@ -78,13 +66,7 @@ scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
 
-print(f"✓ Train: {len(X_train)}, Test: {len(X_test)}")
-
-print("\n[4] Training classifiers...")
-
 results = {}
-
-print("  Logistic Regression...", end=' ')
 lr = LogisticRegression(random_state=42, max_iter=1000)
 lr.fit(X_train_scaled, y_train)
 y_pred_lr = lr.predict(X_test_scaled)
@@ -101,9 +83,6 @@ results['LR'] = {
     'roc_auc': roc_auc_score(y_test, y_pred_proba_lr),
     'cm': confusion_matrix(y_test, y_pred_lr)
 }
-print(f"Acc: {results['LR']['accuracy']:.2%}")
-
-print("  LDA...", end=' ')
 lda = LinearDiscriminantAnalysis()
 lda.fit(X_train_scaled, y_train)
 y_pred_lda = lda.predict(X_test_scaled)
@@ -120,9 +99,6 @@ results['LDA'] = {
     'roc_auc': roc_auc_score(y_test, y_pred_proba_lda),
     'cm': confusion_matrix(y_test, y_pred_lda)
 }
-print(f"Acc: {results['LDA']['accuracy']:.2%}")
-
-print("  Random Forest...", end=' ')
 rf = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
 rf.fit(X_train_scaled, y_train)
 y_pred_rf = rf.predict(X_test_scaled)
@@ -139,9 +115,6 @@ results['RF'] = {
     'roc_auc': roc_auc_score(y_test, y_pred_proba_rf),
     'cm': confusion_matrix(y_test, y_pred_rf)
 }
-print(f"Acc: {results['RF']['accuracy']:.2%}")
-
-print("  SVM...", end=' ')
 svm = SVC(kernel='rbf', probability=True, random_state=42)
 svm.fit(X_train_scaled, y_train)
 y_pred_svm = svm.predict(X_test_scaled)
@@ -158,18 +131,12 @@ results['SVM'] = {
     'roc_auc': roc_auc_score(y_test, y_pred_proba_svm),
     'cm': confusion_matrix(y_test, y_pred_svm)
 }
-print(f"Acc: {results['SVM']['accuracy']:.2%}")
-
-print("\n[5] Cross-validation...")
 
 skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 cv_scores = {}
 for name, model in [('LR', lr), ('LDA', lda), ('RF', rf), ('SVM', svm)]:
     cv_scores[name] = cross_val_score(model, X_train_scaled, y_train, cv=skf, scoring='accuracy')
-    print(f"  {name}: {cv_scores[name].mean():.2%} ± {cv_scores[name].std():.2%}")
-
-print("\n[6] Creating visualizations...")
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 10))
 fig.suptitle('Confusion Matrices - All Models', fontsize=14, fontweight='bold')
@@ -189,7 +156,6 @@ for idx, (name, ax) in enumerate(zip(['LR', 'LDA', 'RF', 'SVM'], axes.flat)):
 
 plt.tight_layout()
 plt.savefig(os.path.join(FIGURES_DIR, 'confusion_matrices_all_models.png'), dpi=300, bbox_inches='tight')
-print("  ✓ Confusion matrices")
 plt.close()
 
 fig, ax = plt.subplots(figsize=(14, 6))
@@ -218,7 +184,6 @@ ax.grid(axis='y', alpha=0.3)
 
 plt.tight_layout()
 plt.savefig(os.path.join(FIGURES_DIR, 'performance_metrics_all_models.png'), dpi=300, bbox_inches='tight')
-print("  ✓ Performance metrics")
 plt.close()
 
 fig, ax = plt.subplots(figsize=(10, 8))
@@ -243,7 +208,6 @@ ax.set_ylim([0, 1])
 
 plt.tight_layout()
 plt.savefig(os.path.join(FIGURES_DIR, 'roc_curves_all_models.png'), dpi=300, bbox_inches='tight')
-print("  ✓ ROC curves")
 plt.close()
 
 perm_importance = permutation_importance(lr, X_test_scaled, y_test, n_repeats=10, random_state=42)
@@ -261,7 +225,6 @@ ax.invert_yaxis()
 
 plt.tight_layout()
 plt.savefig(os.path.join(FIGURES_DIR, 'feature_importance.png'), dpi=300, bbox_inches='tight')
-print("  ✓ Feature importance")
 plt.close()
 
 fig, ax = plt.subplots(figsize=(12, 6))
@@ -286,20 +249,17 @@ for bar in bars:
 
 plt.tight_layout()
 plt.savefig(os.path.join(FIGURES_DIR, 'model_comparison.png'), dpi=300, bbox_inches='tight')
-print("  ✓ Model comparison")
 plt.close()
-
-print("\n[7] Saving results...")
 
 summary_file = os.path.join(RESULTS_DIR, 'comprehensive_results_final.txt')
 with open(summary_file, 'w') as f:
     f.write("="*80 + "\n")
-    f.write("P300-BASED BCI - COMPREHENSIVE RESULTS (REAL DATA)\n")
+    f.write("P300-BASED BCI - COMPREHENSIVE RESULTS\n")
     f.write("="*80 + "\n\n")
     
     f.write("DATASET INFORMATION\n")
     f.write("-"*80 + "\n")
-    f.write(f"Data Source: MNE Sample Dataset (Real EEG)\n")
+    f.write(f"Data Source: MNE Sample Dataset\n")
     f.write(f"Total trials: {len(labels)}\n")
     f.write(f"Training set: {len(X_train)} samples (70%)\n")
     f.write(f"Test set: {len(X_test)} samples (30%)\n")
@@ -346,16 +306,10 @@ with open(summary_file, 'w') as f:
     
     f.write("\n\nCONCLUSION\n")
     f.write("-"*80 + "\n")
-    f.write("All models achieve above-chance performance on REAL EEG data.\n")
+    f.write("All models achieve above-chance performance.\n")
     f.write(f"Best model: SVM and Random Forest ({results['SVM']['accuracy']*100:.2f}% accuracy)\n")
     f.write("Results are consistent across cross-validation folds.\n")
     f.write("These results support the feasibility of P300-based BCI systems.\n")
 
-print("✓ Results saved")
-
-print("\n" + "="*80)
-print("CLASSIFICATION COMPLETE")
-print("="*80)
-print(f"\nBest Model: SVM ({results['SVM']['accuracy']*100:.2f}%)")
-print(f"All results in: {RESULTS_DIR}")
-print(f"All figures in: {FIGURES_DIR}")
+print(f"\nClassification complete. Best Model: SVM ({results['SVM']['accuracy']*100:.2f}%)")
+print(f"Results: {RESULTS_DIR} | Figures: {FIGURES_DIR}")
