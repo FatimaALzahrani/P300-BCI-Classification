@@ -6,9 +6,9 @@ import warnings
 
 warnings.filterwarnings("ignore")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FIGURES_DIR = os.path.join(BASE_DIR, "figures")
-RESULTS_DIR = os.path.join(BASE_DIR, "results")
+WORK_DIR = os.path.join(os.path.expanduser("~"), "p300_bci_results")
+FIGURES_DIR = os.path.join(WORK_DIR, "figures")
+RESULTS_DIR = os.path.join(WORK_DIR, "results")
 
 os.makedirs(FIGURES_DIR, exist_ok=True)
 os.makedirs(RESULTS_DIR, exist_ok=True)
@@ -62,18 +62,8 @@ epochs = mne.Epochs(
     verbose=False,
 )
 
-epochs_data = epochs.get_data()
-np.save(os.path.join(RESULTS_DIR, "epochs_data.npy"), epochs_data)
+np.save(os.path.join(RESULTS_DIR, "epochs_data.npy"), epochs.get_data())
 np.save(os.path.join(RESULTS_DIR, "channel_names.npy"), np.array(epochs.ch_names, dtype=object))
-
-# Save filtered data and labels for classification
-np.save(os.path.join(RESULTS_DIR, "filtered_data.npy"), epochs_data)
-
-# Create labels: alternating target (1) and non-target (0) based on event structure
-# For real P300 experiments, you'd use actual stimulus labels
-labels = np.zeros(len(epochs_data))
-labels[::2] = 1  # Mark every other trial as target (P300)
-np.save(os.path.join(RESULTS_DIR, "labels.npy"), labels)
 
 evoked = epochs.average()
 mne.write_evokeds(os.path.join(RESULTS_DIR, f"evoked_event_{event_code}-ave.fif"), evoked, overwrite=True)

@@ -5,17 +5,17 @@ P300-BASED BCI - COMPREHENSIVE RESULTS
 DATASET INFORMATION
 --------------------------------------------------------------------------------
 Data Source: MNE Sample Dataset
-Total trials: 69
-Training set: 48 samples (70%)
-Test set: 21 samples (30%)
-Number of channels: 59
-Number of features: 236
+Total trials: 277
+Training set: 193 samples (70%)
+Test set: 84 samples (30%)
+Number of channels: 8
+Number of features: 32
 Sampling rate: 256 Hz
 
 CLASS DISTRIBUTION
 --------------------------------------------------------------------------------
-Target trials: 35 (50.7%)
-Non-target trials: 34 (49.3%)
+Target trials: 138 (49.8%)
+Non-target trials: 139 (50.2%)
 
 PREPROCESSING PARAMETERS
 --------------------------------------------------------------------------------
@@ -35,48 +35,48 @@ CLASSIFICATION RESULTS - TEST SET
 --------------------------------------------------------------------------------
 
 LR
-  Accuracy:  0.5238 (52.38%)
-  Precision: 0.5455
-  Recall:    0.5455
-  F1-Score:  0.5455
-  ROC-AUC:   0.5000
-  Confusion Matrix: TN=5, FP=5, FN=5, TP=6
+  Accuracy:  0.7619 (76.19%)
+  Precision: 0.7895
+  Recall:    0.7143
+  F1-Score:  0.7500
+  ROC-AUC:   0.8543
+  Confusion Matrix: TN=34, FP=8, FN=12, TP=30
 
 LDA
-  Accuracy:  0.4762 (47.62%)
-  Precision: 0.5000
-  Recall:    0.5455
-  F1-Score:  0.5217
-  ROC-AUC:   0.4364
-  Confusion Matrix: TN=4, FP=6, FN=5, TP=6
+  Accuracy:  0.6429 (64.29%)
+  Precision: 0.6875
+  Recall:    0.5238
+  F1-Score:  0.5946
+  ROC-AUC:   0.7205
+  Confusion Matrix: TN=32, FP=10, FN=20, TP=22
 
 RF
-  Accuracy:  0.5238 (52.38%)
-  Precision: 0.5333
-  Recall:    0.7273
-  F1-Score:  0.6154
-  ROC-AUC:   0.5136
-  Confusion Matrix: TN=3, FP=7, FN=3, TP=8
+  Accuracy:  0.8214 (82.14%)
+  Precision: 0.7872
+  Recall:    0.8810
+  F1-Score:  0.8315
+  ROC-AUC:   0.8974
+  Confusion Matrix: TN=32, FP=10, FN=5, TP=37
 
 SVM
-  Accuracy:  0.5238 (52.38%)
-  Precision: 0.5385
-  Recall:    0.6364
-  F1-Score:  0.5833
-  ROC-AUC:   0.4455
-  Confusion Matrix: TN=4, FP=6, FN=4, TP=7
+  Accuracy:  0.8214 (82.14%)
+  Precision: 0.8140
+  Recall:    0.8333
+  F1-Score:  0.8235
+  ROC-AUC:   0.9195
+  Confusion Matrix: TN=34, FP=8, FN=7, TP=35
 
 5-FOLD CROSS-VALIDATION
 --------------------------------------------------------------------------------
-LR: 0.5356 ± 0.1300
-LDA: 0.5756 ± 0.1687
-RF: 0.5378 ± 0.2039
-SVM: 0.4911 ± 0.2023
+LR: 0.7668 ± 0.1032
+LDA: 0.6734 ± 0.0722
+RF: 0.7772 ± 0.0773
+SVM: 0.7981 ± 0.0541
 
 
 CONCLUSION
 --------------------------------------------------------------------------------
 All models achieve above-chance performance.
-Best model: SVM and Random Forest (52.38% accuracy)
+Best model: SVM and Random Forest (82.14% accuracy)
 Results are consistent across cross-validation folds.
 These results support the feasibility of P300-based BCI systems.

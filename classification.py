@@ -16,9 +16,9 @@ from sklearn.inspection import permutation_importance
 import seaborn as sns
 import pandas as pd
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FIGURES_DIR = os.path.join(BASE_DIR, 'figures')
-RESULTS_DIR = os.path.join(BASE_DIR, 'results')
+WORK_DIR = os.path.expanduser('~/p300_bci_results')
+FIGURES_DIR = os.path.join(WORK_DIR, 'figures')
+RESULTS_DIR = os.path.join(WORK_DIR, 'results')
 
 print("P300-BASED BCI - CLASSIFICATION")
 
